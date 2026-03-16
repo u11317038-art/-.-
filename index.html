@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>速速小雞打字遊戲 🐥</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Quicksand:wght@500&display=swap');
+
+        :root {
+            --chick-yellow: #fff4bd;
+            --chick-orange: #ffb347;
+            --dreamy-pink: #ffdae0;
+            --dreamy-blue: #c1e3ff;
+            --text-color: #5d5d5d;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dreamy-pink), var(--dreamy-blue));
+            font-family: 'Quicksand', 'ZCOOL KuaiLe', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 700px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 5px solid white;
+        }
+
+        h1 {
+            color: var(--chick-orange);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px white;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            color: var(--chick-orange);
+        }
+
+        .story-display {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            min-height: 100px;
+            text-align: left;
+            position: relative;
+            user-select: none;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .char-correct { color: #a1d99b; }
+        .char-incorrect { color: #ff8c94; background-color: #ffe0e0; border-radius: 3px; }
+        .char-current { border-bottom: 3px solid var(--chick-orange); animation: blink 1s infinite; }
+
+        @keyframes blink { 50% { border-color: transparent; } }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid var(--dreamy-blue);
+            font-size: 1.1rem;
+            outline: none;
+            resize: none;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        textarea:focus {
+            border-color: var(--chick-orange);
+            box-shadow: 0 0 10px var(--chick-yellow);
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-start { background-color: var(--chick-orange); color: white; }
+        .btn-lang { background-color: var(--dreamy-blue); color: #444; }
+        button:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .chick-icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <span class="chick-icon">🐥</span>
+    <h1>速速小雞打字</h1>
+    
+    <div class="stats-bar">
+        <div class="stat-item">時間 <span id="time" class="stat-value">60</span></div>
+        <div class="stat-item">WPM <span id="wpm" class="stat-value">0</span></div>
+        <div class="stat-item">準確率 <span id="accuracy" class="stat-value">100%</span></div>
+    </div>
+
+    <div class="story-display" id="storyDisplay">點擊下方按鈕開始遊戲...</div>
+
+    <textarea id="inputArea" placeholder="在此處開始輸入..." disabled></textarea>
+
+    <div class="controls">
+        <button class="btn-lang" onclick="toggleLanguage()">切換語言 (<span id="currentLang">中</span>)</button>
+        <button class="btn-start" id="startBtn" onclick="startGame()">開始遊戲！</button>
+    </div>
+</div>
+
+<script>
+    const stories = {
+        zh: [
+            "小雞速速住在一個粉紅色的雲朵花園裡。每天早晨，它會穿上它最喜歡的天藍色小鞋子，去尋找傳說中的魔法種子。這顆種子據說能種出吃不完的棉花糖糖果。",
+            "在夢幻森林的深處，有一隻會唱歌的小雞。每當月亮升起，它就會站在發光的蘑菇上，為森林裡的小動物們演奏輕快的旋律，讓大家都能進入甜美的夢鄉。",
+            "彩虹橋的盡頭有一座金黃色的城堡，那是小雞國王的家。那裡的草地是抹茶口味的，溪流是蜂蜜組成的，所有的小雞在那裡都過著無憂無慮、開開心心的生活。"
+        ],
+        en: [
+            "Little Chick Suyu lives in a pink cloud garden. Every morning, she puts on her favorite sky-blue shoes to find the legendary magic seed. It is said to grow endless marshmallow candies.",
+            "Deep in the dreamy forest, there is a singing chick. Whenever the moon rises, she stands on a glowing mushroom and plays a cheerful melody for the little animals to dream sweetly.",
+            "At the end of the rainbow bridge stands a golden castle. The grass there tastes like matcha, and the rivers are made of honey. All the chicks live a happy and carefree life there."
+        ]
+    };
+
+    let currentLang = 'zh';
+    let timeLeft = 60;
+    let timer = null;
+    let isPlaying = false;
+    let currentStory = "";
+    let totalTyped = 0;
+    let errors = 0;
+
+    const storyDisplay = document.getElementById('storyDisplay');
+    const inputArea = document.getElementById('inputArea');
+    const timeElement = document.getElementById('time');
+    const wpmElement = document.getElementById('wpm');
+    const accElement = document.getElementById('accuracy');
+    const startBtn = document.getElementById('startBtn');
+    const langLabel = document.getElementById('currentLang');
+
+    function toggleLanguage() {
+        if (isPlaying) return;
+        currentLang = currentLang === 'zh' ? 'en' : 'zh';
+        langLabel.innerText = currentLang === 'zh' ? '中' : '英';
+        storyDisplay.innerText = "語言已切換，點擊開始遊戲！";
+    }
+
+    function startGame() {
+        isPlaying = true;
+        timeLeft = 60;
+        totalTyped = 0;
+        errors = 0;
+        inputArea.value = "";
+        inputArea.disabled = false;
+        inputArea.focus();
+        startBtn.disabled = true;
+
+        const langStories = stories[currentLang];
+        currentStory = langStories[Math.floor(Math.random() * langStories.length)];
+        
+        updateDisplay();
+        
+        timer = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+        timeLeft--;
+        timeElement.innerText = timeLeft;
+        if (timeLeft <= 0) {
+            endGame();
+        }
+    }
+
+    function endGame() {
+        clearInterval(timer);
+        isPlaying = false;
+        inputArea.disabled = true;
+        startBtn.disabled = false;
+        storyDisplay.innerHTML = `<span style="color:var(--chick-orange); font-weight:bold;">遊戲結束！</span><br>你完成了這場冒險，小雞為你感到驕傲！`;
+    }
+
+    inputArea.addEventListener('input', () => {
+        const typedText = inputArea.value;
+        const storyChars = currentStory.split('');
+        const typedChars = typedText.split('');
+        
+        totalTyped = typedChars.length;
+        errors = 0;
+
+        let displayHTML = "";
+        storyChars.forEach((char, index) => {
+            if (index < typedChars.length) {
+                if (typedChars[index] === char) {
+                    displayHTML += `<span class="char-correct">${char}</span>`;
+                } else {
+                    displayHTML += `<span class="char-incorrect">${char}</span>`;
+                    errors++;
+                }
+            } else if (index === typedChars.length) {
+                displayHTML += `<span class="char-current">${char}</span>`;
+            } else {
+                displayHTML += `<span>${char}</span>`;
+            }
+        });
+
+        storyDisplay.innerHTML = displayHTML;
+
+        // 計算 WPM (Words Per Minute) 
+        // 英文通常 5 字一單詞，中文直接算字數
+        let wpm = 0;
+        if (currentLang === 'en') {
+            wpm = Math.round((totalTyped / 5) / ((60 - timeLeft) / 60));
+        } else {
+            wpm = Math.round(totalTyped / ((60 - timeLeft) / 60));
+        }
+        wpmElement.innerText = isFinite(wpm) ? wpm : 0;
+
+        // 計算準確率
+        let acc = Math.round(((totalTyped - errors) / totalTyped) * 100);
+        accElement.innerText = isFinite(acc) ? acc + "%" : "100%";
+
+        if (typedText === currentStory) {
+            endGame();
+            storyDisplay.innerHTML = `<span style="color:#a1d99b; font-weight:bold;">完美達成！</span><br>小雞速速飛快地跑到了終點！`;
+        }
+    });
+
+    function updateDisplay() {
+        storyDisplay.innerHTML = currentStory.split('').map((char, i) => 
+            i === 0 ? `<span class="char-current">${char}</span>` : `<span>${char}</span>`
+        ).join('');
+    }
+</script>
+
+</body>
+</html>
